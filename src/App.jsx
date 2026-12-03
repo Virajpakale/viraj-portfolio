@@ -26,15 +26,39 @@ function IslandScene({ active, setActive, started, setStarted, muted, setMuted }
   const stopRefs = useRef([])
   const previousPosition = useRef(0)
   const playerRef = useRef(null)
+  const wheelLock = useRef(false)
+  const touchStartY = useRef(0)
   const [jump, setJump] = useState(false)
   const [wave, setWave] = useState(true)
   useEffect(() => { const t = setTimeout(() => setWave(false), 2500); return () => clearTimeout(t) }, [])
   useEffect(() => {
+    const scrollJump = (dir) => {
+      if (wheelLock.current) return
+      wheelLock.current = true
+      setStarted(true)
+      setJump(true)
+      setPosition(p => Math.max(0, Math.min(p + dir, stops.length)))
+      window.setTimeout(() => { wheelLock.current = false; setJump(false) }, 900)
+    }
+    const wheel = (e) => {
+      if (Math.abs(e.deltaY) < 24) return
+      e.preventDefault()
+      scrollJump(e.deltaY > 0 ? 1 : -1)
+    }
+    const touchStart = (e) => { touchStartY.current = e.touches[0].clientY }
+    const touchEnd = (e) => {
+      const delta = touchStartY.current - e.changedTouches[0].clientY
+      if (Math.abs(delta) > 45) scrollJump(delta > 0 ? 1 : -1)
+    }
     const key = (e) => {
       if (['ArrowRight','ArrowDown','d','D',' '].includes(e.key)) { e.preventDefault(); setStarted(true); setJump(true); setPosition(p => Math.min(p + 1, stops.length)); setTimeout(() => setJump(false), 620) }
       if (['ArrowLeft','ArrowUp','a','A'].includes(e.key)) { e.preventDefault(); setStarted(true); setPosition(p => Math.max(p - 1, 0)) }
     }
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key)
+    window.addEventListener('keydown', key)
+    window.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('touchstart', touchStart, { passive: true })
+    window.addEventListener('touchend', touchEnd, { passive: true })
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('wheel', wheel); window.removeEventListener('touchstart', touchStart); window.removeEventListener('touchend', touchEnd) }
   }, [setStarted])
   useEffect(() => {
     if (position > 0) {
@@ -54,7 +78,7 @@ function IslandScene({ active, setActive, started, setStarted, muted, setMuted }
     <div className="scene-top"><div className="world-tag"><span className="live-dot"/> WORLD 01 <b>/</b> THE SKY JOURNEY</div><button className="sound-btn" onClick={() => setMuted(!muted)} aria-label="Toggle sound">{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>} <span>SOUND {muted ? 'OFF' : 'ON'}</span></button></div>
     <div className="scene-title"><span>AN INTERACTIVE PORTFOLIO</span><h1>A little higher,<br/><em>a little further.</em></h1><p>Follow the clouds. There’s more below.</p></div>
     <div className="skyline"><div className="island island-back"><span className="tree"/><span className="tree small"/></div><div className="island island-mid"><span className="tree"/><span className="crystal"/></div><div className="path path-a"/><div className="path path-b"/><div className="platform p0"><span className="platform-label">START HERE</span></div><div className="platform p1"><span className="platform-label">ABOUT</span></div><div className="platform p2"><span className="platform-label">SKILLS</span></div><div className="platform p3"><span className="platform-label">PROJECTS</span></div><div className="platform p4"><span className="platform-label">CONTACT</span></div></div>
-    <div ref={playerRef} className={`player ${jump ? 'jumping' : ''}`} style={{left: `calc(50% - 38px + ${positions[position]})`, bottom: `calc(${[25, 35, 41, 48, 52][position]}% + 14px)`}}><Avatar waving={wave && !started}/><div className="speech">{started ? ['Let’s go!','A little about me.','My toolkit!','Things I’ve made.','Say hello!'][Math.min(position,4)] : "Hey, I'm Viraj!"}<span/></div></div>
+    <div ref={playerRef} className={`player ${jump ? 'jumping' : ''}`} style={{left: `calc(50% - 38px + ${positions[position]})`, top: `calc(${[70, 82, 94, 106, 118][position]}% - 155px)`}}><Avatar waving={wave && !started}/><div className="speech">{started ? ['Let’s go!','A little about me.','My toolkit!','Things I’ve made.','Say hello!'][Math.min(position,4)] : "Hey, I'm Viraj!"}<span/></div></div>
     <div className="scene-bottom"><div className="progress-wrap"><div className="progress-label"><span>YOUR JOURNEY</span><span>{String(Math.min(position,4)).padStart(2,'0')} <b>/</b> 04</span></div><div className="progress-track"><i style={{width:`${position * 25}%`}}/></div><div className="progress-stops">{stops.map((s,i)=><button key={s.id} className={position >= i+1 ? 'done':''} onClick={()=>{setPosition(i+1);setStarted(true)}}>{s.label}</button>)}</div></div><div className="controls"><span>JUMP</span><button onClick={()=>move(-1)} aria-label="Previous platform">↑</button><button onClick={()=>move(1)} aria-label="Next platform">↓</button><span className="key-hint">SCROLL OR USE ↓</span></div></div>
     {!started && <button className="start-button" onClick={()=>move(1)}><span className="start-icon">↓</span><span>START THE JOURNEY<small>THE SKY OPENS BELOW</small></span><ArrowRight size={19}/></button>}
     <div className="scroll-cue"><span>SCROLL DOWN TO EXPLORE</span><ChevronDown size={14}/></div>
@@ -76,7 +100,7 @@ export default function App() {
   const [muted, setMuted] = useState(true)
   return <main><nav className="nav"><a className="brand" href="#top"><span className="brand-mark">V</span><span>VIRAJ<span className="brand-dot">.</span></span></a><div className="nav-links"><a href="#about">ABOUT</a><a href="#skills">SKILLS</a><a href="#projects">PROJECTS</a></div><a className="nav-contact" href="mailto:hello@viraj.dev">LET’S TALK <ArrowUpRight size={14}/></a></nav>
     <div id="top"><IslandScene active={active} setActive={setActive} started={started} setStarted={setStarted} muted={muted} setMuted={setMuted}/></div>
-    <section className="journey"><div className="journey-intro"><div className="eyebrow"><span/> THE MAP</div><h2>Every world has<br/>a <em>story to tell.</em></h2><p>The path winds down through the clouds. Scroll naturally, or use the down arrow to jump to each new landing.</p><div className="intro-note"><ArrowDown size={15}/> FOUR STOPS ON THIS ADVENTURE</div></div><div className="cards">{stops.map((s,i)=><StopCard key={s.id} stop={s} index={i} active={active===s.id} onSelect={setActive}/>)}</div></section>
+    <section className="journey"><div className="journey-intro"><div className="eyebrow"><span/> THE MAP</div><h2>Every world has<br/>a <em>story to tell.</em></h2><p>The path winds down through the clouds. Scroll naturally, or use the down arrow to jump to each new landing.</p><div className="intro-note"><ArrowDown size={15}/> FOUR STOPS ON THIS ADVENTURE</div></div><div className="cards">{stops.map((s,i)=><div className={`sky-stop-wrap sky-stop-${i+1}`} key={s.id} ref={el => { stopRefs.current[i] = el }}><div className="landing-platform"><span>{s.label}</span><i/></div><StopCard stop={s} index={i} active={active===s.id} onSelect={setActive}/></div>)}</div></section>
     <footer><div className="footer-left"><span className="brand-mark">V</span><span>MADE WITH CURIOSITY BY VIRAJ</span></div><span className="footer-center">A SMALL WORLD, STILL GROWING <b>✳</b></span><div className="footer-social"><a href="https://github.com/Virajpakale" aria-label="GitHub"><Github size={17}/></a><a href="https://linkedin.com" aria-label="LinkedIn"><Linkedin size={17}/></a><a href="mailto:hello@viraj.dev" aria-label="Email"><Mail size={17}/></a></div></footer>
   </main>
 }

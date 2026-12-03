@@ -29,3 +29,6 @@ footer{background:#183d55;color:#d3edf7;border-top:0}.footer-left{color:#e1f5fc}
 .scene-top,.scene-bottom,.start-button,.scroll-cue{position:absolute}.scene-top{top:30px}.scene-bottom{bottom:28px}.start-button{bottom:112px}.scroll-cue{bottom:8px}.scene{overflow:hidden}.scene:after{height:110px}.scene-title{top:10%}.player{top:calc(70% - 155px)}.player.jumping{animation:downward-arc .82s cubic-bezier(.26,.02,.55,1) both}
 @media(max-width:800px){.scene-top{top:24px}.scene-bottom{bottom:25px}.start-button{bottom:108px}.scroll-cue{bottom:7px}.player{top:calc(68% - 145px)}}
 @media(max-width:520px){.scene-top{top:20px}.scene-bottom{bottom:22px}.start-button{bottom:103px}.player{top:calc(67% - 138px)}}
+
+/* The page itself is the control: each deliberate wheel/touch gesture advances a jump */
+html{overscroll-behavior-y:contain}body{overscroll-behavior-y:contain}.scene{touch-action:pan-y}.player{transition:left .75s cubic-bezier(.2,.8,.2,1),top .85s cubic-bezier(.2,.8,.2,1)}.player.jumping{animation:scroll-jump .85s cubic-bezier(.25,.05,.45,1)}@keyframes scroll-jump{0%{translate:0 0}30%{translate:0 -95px}100%{translate:0 160px}}
