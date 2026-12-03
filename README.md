@@ -16,3 +16,6 @@ npm run build
 ```
 
 The GitHub Actions workflow builds and deploys the site to GitHub Pages on every push to `main`.
+
+Live site: https://virajpakale.github.io/viraj-portfolio/
+
