@@ -19,11 +19,10 @@ function Avatar({ waving }) {
   </div>
 }
 
-function IslandScene({ active, setActive, started, setStarted, muted, setMuted }) {
+function IslandScene({ active, setActive, started, setStarted, muted, setMuted, stopRefs }) {
   const gameRef = useRef(null)
   const [position, setPosition] = useState(0)
   const positions = ['0px', '-190px', '180px', '-170px', '150px']
-  const stopRefs = useRef([])
   const previousPosition = useRef(0)
   const playerRef = useRef(null)
   const wheelLock = useRef(false)
@@ -95,11 +94,12 @@ function StopCard({ stop, index, active, onSelect }) {
 }
 
 export default function App() {
+  const stopRefs = useRef([])
   const [active, setActive] = useState('')
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(true)
   return <main><nav className="nav"><a className="brand" href="#top"><span className="brand-mark">V</span><span>VIRAJ<span className="brand-dot">.</span></span></a><div className="nav-links"><a href="#about">ABOUT</a><a href="#skills">SKILLS</a><a href="#projects">PROJECTS</a></div><a className="nav-contact" href="mailto:hello@viraj.dev">LET’S TALK <ArrowUpRight size={14}/></a></nav>
-    <div id="top"><IslandScene active={active} setActive={setActive} started={started} setStarted={setStarted} muted={muted} setMuted={setMuted}/></div>
+    <div id="top"><IslandScene active={active} setActive={setActive} started={started} setStarted={setStarted} muted={muted} setMuted={setMuted} stopRefs={stopRefs}/></div>
     <section className="journey"><div className="journey-intro"><div className="eyebrow"><span/> THE MAP</div><h2>Every world has<br/>a <em>story to tell.</em></h2><p>The path winds down through the clouds. Scroll naturally, or use the down arrow to jump to each new landing.</p><div className="intro-note"><ArrowDown size={15}/> FOUR STOPS ON THIS ADVENTURE</div></div><div className="cards">{stops.map((s,i)=><div className={`sky-stop-wrap sky-stop-${i+1}`} key={s.id} ref={el => { stopRefs.current[i] = el }}><div className="landing-platform"><span>{s.label}</span><i/></div><StopCard stop={s} index={i} active={active===s.id} onSelect={setActive}/></div>)}</div></section>
     <footer><div className="footer-left"><span className="brand-mark">V</span><span>MADE WITH CURIOSITY BY VIRAJ</span></div><span className="footer-center">A SMALL WORLD, STILL GROWING <b>✳</b></span><div className="footer-social"><a href="https://github.com/Virajpakale" aria-label="GitHub"><Github size={17}/></a><a href="https://linkedin.com" aria-label="LinkedIn"><Linkedin size={17}/></a><a href="mailto:hello@viraj.dev" aria-label="Email"><Mail size={17}/></a></div></footer>
   </main>
